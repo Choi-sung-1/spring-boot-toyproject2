@@ -1,5 +1,6 @@
 package com.project.toyProject2.service.cart;
 
+import com.project.toyProject2.converter.CartConverter;
 import com.project.toyProject2.domain.dto.cart.CartAddDTO;
 import com.project.toyProject2.domain.dto.cart.CartListDTO;
 import com.project.toyProject2.domain.vo.CartVO;
@@ -19,11 +20,7 @@ public class CartServiceImpl implements CartService {
 
     @Override
     public void addCart(CartAddDTO cartDTO) {
-        CartVO cartVO = new CartVO();
-        cartVO.setMemberId(cartDTO.getMemberId());
-        cartVO.setProductId(cartDTO.getProductId());
-        cartVO.setCartQuantity(cartDTO.getQuantity());
-        cartDAO.insert(cartVO);
+        cartDAO.insert(CartConverter.toVO(cartDTO));
     }
 
     @Override

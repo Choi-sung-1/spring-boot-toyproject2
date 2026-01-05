@@ -33,8 +33,9 @@ public class ProductController {
     private final WishListService wishListService;
 //    한 페이지당 제품 수
     public final static Integer PAGE_SIZE = 10;
+
 //  로그인여부 확인 메소드
-    private Optional<MemberVO> getLoginMember(HttpSession session) {
+    public Optional<MemberVO> getLoginMember(HttpSession session) {
         SecurityContext context = (SecurityContext) session.getAttribute("SPRING_SECURITY_CONTEXT");
         if (context == null) return Optional.empty();
         return memberService.findMember(context.getAuthentication().getName());

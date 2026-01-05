@@ -78,7 +78,7 @@ public class ProductServiceImpl implements ProductService {
     public ProductDetailDTO getProductDetail(Long productId,Long memberId) {
 
         ProductVO productVO = productDAO.selectProductById(productId);
-        Double reviewRating = reviewDAO.selectRatingAvg(productId);
+        Double reviewRating = Optional.ofNullable(reviewDAO.selectRatingAvg(productId)).orElse(0.0);
         WishListVO findProduct = wishListDAO.selectWishProductById(memberId,productId);
         Boolean wishStatus = (findProduct!=null);
 
