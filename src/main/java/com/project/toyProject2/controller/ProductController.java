@@ -33,7 +33,7 @@ public class ProductController {
     private final WishListService wishListService;
 //    한 페이지당 제품 수
     public final static Integer PAGE_SIZE = 10;
-
+//  로그인여부 확인 메소드
     private Optional<MemberVO> getLoginMember(HttpSession session) {
         SecurityContext context = (SecurityContext) session.getAttribute("SPRING_SECURITY_CONTEXT");
         if (context == null) return Optional.empty();
@@ -46,7 +46,7 @@ public class ProductController {
         Optional<MemberVO> loginMember = getLoginMember(session);
         loginMember.ifPresent(member->model.addAttribute("loginMember", member));
 
-        List<ProductListDTO> productList = productService.findAllProduct(productListRequestDTO);
+        List<ProductListDTO> productList = productService.findAllProducts(productListRequestDTO);
 
         loginMember.ifPresent(member->{
             for (ProductListDTO productListDTO : productList) {
@@ -78,7 +78,7 @@ public class ProductController {
 
             Long memberId = loginMember.map(MemberVO::getMemberId).orElse(null);
 
-            model.addAttribute("product", productService.productDetailPage(productId, memberId));
+            model.addAttribute("product", productService.getProductDetail(productId, memberId));
             return "product/productDetail";
     }
     @GetMapping("/delete/{productId}")

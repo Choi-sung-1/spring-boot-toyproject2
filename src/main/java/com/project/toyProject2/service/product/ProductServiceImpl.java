@@ -1,5 +1,6 @@
 package com.project.toyProject2.service.product;
 
+import com.project.toyProject2.converter.ProductConverter;
 import com.project.toyProject2.domain.dto.product.ProductDetailDTO;
 import com.project.toyProject2.domain.dto.product.ProductListDTO;
 import com.project.toyProject2.domain.dto.product.ProductListRequestDTO;
@@ -31,61 +32,57 @@ public class ProductServiceImpl implements ProductService {
     private final WishListDAO wishListDAO;
     private final ReviewDAO reviewDAO;
 
+//    이미지 저장 메소드
+    private void saveImages(ProductVO productVO, MultipartFile[] files) {
+        if (files == null) return;
+
+        int index = 0;
+        for (MultipartFile file : files) {
+            if (file.isEmpty()) {
+                continue;
+            }
+            String fileName = file.getOriginalFilename();
+            String filePath = "/Users/ChoiSungWon/Documents/Develope/spring/project/toyProject2/src/main/resources/static/images";
+
+            File dir = new File(filePath);
+            if (!dir.exists()) {
+                dir.mkdirs();
+            }
+            File targetFile = new File(dir, fileName);
+            try {
+                file.transferTo(targetFile);
+            } catch (IOException e) {
+                throw new RuntimeException("파일 저장 실패", e);
+            }
+
+            ImageVO image = new ImageVO();
+            image.setImageOriginalName(fileName);
+            UUID uuid = UUID.randomUUID();
+            image.setMainImage(index == 0 ? "Y" : "N");
+            image.setImagePath(uuid + "_" + filePath);
+            image.setImageType("PRODUCT");
+            image.setReferenceId(productVO.getProductId());
+            index++;
+            imageDAO.insert(image);
+        }
+    }
+
     //    상품 등록
     @Override
     public void saveProduct(ProductVO productVO, MultipartFile[] files) {
         productDAO.insertProduct(productVO);
-        if (files != null) {
-            int index=0;
-            for (MultipartFile file : files) {
-                if (file.isEmpty()) {
-                    continue;
-                }
-                String fileName = file.getOriginalFilename();
-                String filePath = "/Users/ChoiSungWon/Documents/Develope/spring/project/toyProject2/src/main/resources/static/images";
-
-                File dir = new File(filePath);
-                if (!dir.exists()) {
-                    dir.mkdirs();
-                }
-                File targetFile = new File(dir,fileName);
-                try {
-                    file.transferTo(targetFile);
-                } catch (IOException e) {
-                    throw new RuntimeException("파일 저장 실패", e);
-                }
-
-                ImageVO image = new ImageVO();
-                image.setImageOriginalName(fileName);
-                UUID uuid = UUID.randomUUID();
-                image.setMainImage(index == 0 ? "Y":"N");
-                image.setImagePath(uuid+"_"+filePath);
-                image.setImageType("PRODUCT");
-                image.setReferenceId(productVO.getProductId());
-                index++;
-                imageDAO.insert(image);
-            }
-        }
+        saveImages(productVO, files);
     }
 //    상품 조회
     @Override
-    public ProductDetailDTO productDetailPage(Long productId,Long memberId) {
-        ProductDetailDTO productDetailDTO = new ProductDetailDTO();
-        ProductVO productVO = productDAO.selectProductById(productId);
+    public ProductDetailDTO getProductDetail(Long productId,Long memberId) {
 
-        productDetailDTO.setProductId(productVO.getProductId());
-        productDetailDTO.setProductName(productVO.getProductName());
-        productDetailDTO.setProductDescription(productVO.getProductDescription());
-        productDetailDTO.setProductPrice(productVO.getProductPrice());
-        productDetailDTO.setProductStock(productVO.getProductStock());
-        productDetailDTO.setReviewRatingAvg(reviewDAO.selectRatingAvg(productId));
+        ProductVO productVO = productDAO.selectProductById(productId);
+        Double reviewRating = reviewDAO.selectRatingAvg(productId);
         WishListVO findProduct = wishListDAO.selectWishProductById(memberId,productId);
-            if(findProduct==null) {
-                productDetailDTO.setWishStatus(false);
-            }else {
-                productDetailDTO.setWishStatus(true);
-            }
-        return productDetailDTO;
+        Boolean wishStatus = (findProduct!=null);
+
+        return ProductConverter.toDetailDTO(productVO,wishStatus,reviewRating);
     }
 
     @Override
@@ -95,12 +92,12 @@ public class ProductServiceImpl implements ProductService {
 
     //    전체 상품 조회
     @Override
-    public List<ProductListDTO> findAllProduct(ProductListRequestDTO productListRequestDTO) {
+    public List<ProductListDTO> findAllProducts(ProductListRequestDTO productListRequestDTO) {
         if (productListRequestDTO.getCurrentPage()==null){
             productListRequestDTO.setCurrentPage(1);
         }
         int totalProduct = productDAO.selectProductCount(productListRequestDTO.getKeyword());
-        productListRequestDTO.setTotalPage((totalProduct==0)?1:(int)Math.ceil((double)totalProduct/PAGE_SIZE));   //총 페이지 수 3개
+        productListRequestDTO.setTotalPage((totalProduct==0)?1:(int)Math.ceil((double)totalProduct/PAGE_SIZE));
         int pageBlockSize = 5; //한번에 보여줄 페이지 블록 수 ex)1,2,3,4,5 혹은 6,7,8,9,10
         productListRequestDTO.setStartPage(Math.max(1,productListRequestDTO.getCurrentPage()-2));
         productListRequestDTO.setEndPage(Math.min(productListRequestDTO.getTotalPage(),productListRequestDTO.getStartPage()+pageBlockSize-1));
@@ -109,9 +106,9 @@ public class ProductServiceImpl implements ProductService {
         productListRequestDTO.setStartRow((productListRequestDTO.getCurrentPage()-1)*PAGE_SIZE);
         return productDAO.selectAllProducts(productListRequestDTO);
     }
-//    상품 업데이트
+//    상품 재고 업데이트
     @Override
-    public void updateProduct(Long productId,Integer productStock) {
+    public void updateProductStock(Long productId,Integer productStock) {
         productDAO.updateProduct(productId,productStock);
     }
 

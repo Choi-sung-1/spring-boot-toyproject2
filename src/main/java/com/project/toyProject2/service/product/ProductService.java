@@ -11,13 +11,13 @@ public interface ProductService {
 //    상품 등록
     public void saveProduct(ProductVO productVO, MultipartFile[] files);
 //    상세 상품 조회
-    public ProductDetailDTO productDetailPage(Long productId,Long memberId);
+    public ProductDetailDTO getProductDetail(Long productId,Long memberId);
 //    상세 상품 정보 조회
     public ProductVO findProductByPk(Long productId);
 //    상품 전체 조회
-    public List<ProductListDTO> findAllProduct(ProductListRequestDTO productListRequestDTO);
+    public List<ProductListDTO> findAllProducts(ProductListRequestDTO productListRequestDTO);
 //    상품 업데이트
-    public void updateProduct(Long productId,Integer productStock);
+    public void updateProductStock(Long productId,Integer productStock);
 //    상품 조회수 업데이트
     public void updateReadCount(Long productId);
 //    상품 제거
