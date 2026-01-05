@@ -33,38 +33,30 @@ public class ProductController {
     private final WishListService wishListService;
 //    한 페이지당 제품 수
     public final static Integer PAGE_SIZE = 10;
+
+    private Optional<MemberVO> getLoginMember(HttpSession session) {
+        SecurityContext context = (SecurityContext) session.getAttribute("SPRING_SECURITY_CONTEXT");
+        if (context == null) return Optional.empty();
+        return memberService.findMember(context.getAuthentication().getName());
+    }
     @GetMapping("/list")
     public String list(Model model, HttpSession session,
                        ProductListRequestDTO productListRequestDTO) {
 
-        if (session.getAttribute("SPRING_SECURITY_CONTEXT")!=null) {
-            SecurityContext context = (SecurityContext) session.getAttribute("SPRING_SECURITY_CONTEXT");
-            Optional<MemberVO> loginMember = memberService.findMember(context.getAuthentication().getName());
-            model.addAttribute("loginMember", loginMember);
+        Optional<MemberVO> loginMember = getLoginMember(session);
+        loginMember.ifPresent(member->model.addAttribute("loginMember", member));
 
-            List<ProductListDTO> productList = productService.findAllProduct(productListRequestDTO);
+        List<ProductListDTO> productList = productService.findAllProduct(productListRequestDTO);
 
+        loginMember.ifPresent(member->{
             for (ProductListDTO productListDTO : productList) {
-                Long productId = productListDTO.getProductId();
-                WishListVO findProduct = wishListService.findWishProductById(loginMember.get().getMemberId(), productId);
-                if(findProduct==null) {
-                    productListDTO.setWishStatus(false);
-                }else {
-                    productListDTO.setWishStatus(true);
-                }
+                WishListVO wish = wishListService.findWishProductById(member.getMemberId(),productListDTO.getProductId());
+                productListDTO.setWishStatus(wish!=null);
             }
-            model.addAttribute("productList", productList);
-
-            model.addAttribute("productListRequestDTO", productListRequestDTO);
-            return "product/productList";
-        }else {
-            List<ProductListDTO> productList = productService.findAllProduct(productListRequestDTO);
-
-            model.addAttribute("productList", productList);
-            model.addAttribute("productListRequestDTO", productListRequestDTO);
-            return "product/productList";
-
-        }
+        });
+        model.addAttribute("productList", productList);
+        model.addAttribute("productListRequestDTO", productListRequestDTO);
+        return "product/productList";
     }
     @GetMapping("/form")
     public String form(Model model) {
@@ -78,21 +70,16 @@ public class ProductController {
     }
     @GetMapping("/detail/{productId}")
     public String detail(@PathVariable("productId")Long productId, Model model,HttpSession session) {
-        if (session.getAttribute("SPRING_SECURITY_CONTEXT")!=null){
-            SecurityContext context = (SecurityContext)session.getAttribute("SPRING_SECURITY_CONTEXT");
-            MemberVO loginMember = memberService.findMember(context.getAuthentication().getName()).get();
-            model.addAttribute("loginMember", loginMember);
-            model.addAttribute("imagePaths", imageService.findImagePaths("PRODUCT",productId));
-            productService.updateReadCount(productId);
-            model.addAttribute("product", productService.productDetailPage(productId, loginMember.getMemberId()));
-            return "product/productDetail";
+        Optional<MemberVO> loginMember = getLoginMember(session);
+        loginMember.ifPresent(member->model.addAttribute("loginMember", member));
 
-        }else {
             model.addAttribute("imagePaths", imageService.findImagePaths("PRODUCT",productId));
             productService.updateReadCount(productId);
-            model.addAttribute("product", productService.productDetailPage(productId, null));
+
+            Long memberId = loginMember.map(MemberVO::getMemberId).orElse(null);
+
+            model.addAttribute("product", productService.productDetailPage(productId, memberId));
             return "product/productDetail";
-        }
     }
     @GetMapping("/delete/{productId}")
     public String delete(@PathVariable Long productId) {

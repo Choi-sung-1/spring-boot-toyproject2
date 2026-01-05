@@ -18,7 +18,8 @@ public class MemberServiceImpl implements MemberService {
     public void join(MemberVO memberVO) {
 //      비밀번호 암호화
         memberVO.setMemberPassword(passwordEncoder.encode(memberVO.getMemberPassword()));
-//        memberVO.setMemberRole("USER");
+//      권한 부여
+//      memberVO.setMemberRole("USER");
         memberVO.setMemberRole("ADMIN");
         memberVO.setMemberRegisterDate(LocalDateTime.now());
         memberVO.setMemberUpdateDate(LocalDateTime.now());

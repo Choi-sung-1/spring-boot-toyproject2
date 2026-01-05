@@ -9,5 +9,6 @@ public interface MemberService {
     public void join(MemberVO memberVO);
 //    회원 조회
     public Optional<MemberVO> findMember(String memberLoginId);
+//    회원 정보 조회 by pk
     public MemberVO findMemberByPk(Long memberId);
 }
