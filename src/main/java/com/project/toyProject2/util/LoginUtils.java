@@ -12,7 +12,7 @@ import java.util.Optional;
 @Component
 @RequiredArgsConstructor
 public class LoginUtils {
-
+// 로그인 세션 판단 유틸 클래스
     private final MemberService memberService;
 
     public Optional<MemberVO> getLoginMember(HttpSession session) {
