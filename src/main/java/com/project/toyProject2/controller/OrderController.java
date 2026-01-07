@@ -8,6 +8,7 @@ import com.project.toyProject2.domain.vo.OrderVO;
 import com.project.toyProject2.service.member.MemberServiceImpl;
 import com.project.toyProject2.service.orderItem.OrderItemServiceImpl;
 import com.project.toyProject2.service.order.OrderServiceImpl;
+import com.project.toyProject2.util.LoginUtils;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,14 +28,16 @@ public class OrderController {
     private final MemberServiceImpl memberService;
     private final OrderServiceImpl orderService;
     private final OrderItemServiceImpl orderItemService;
+    private final LoginUtils loginUtils;
+
     @GetMapping("/orderPayment")
     public String orderPayment(Model model, HttpSession session) {
-        if (session.getAttribute("SPRING_SECURITY_CONTEXT")!=null){
-            SecurityContext context = (SecurityContext)session.getAttribute("SPRING_SECURITY_CONTEXT");
-            Optional<MemberVO> loginMember = memberService.findMember(context.getAuthentication().getName());
-            OrderPaymentDTO orderPaymentDTO =orderService.orderPaymentPage(loginMember.get());
-            model.addAttribute("orderPaymentDTO", orderPaymentDTO);
-        }
+            Optional<MemberVO> loginMember = loginUtils.getLoginMember(session);
+
+            loginMember.ifPresent(member->{
+                OrderPaymentDTO orderPaymentDTO =orderService.orderPaymentPage(member);
+                model.addAttribute("orderPaymentDTO", orderPaymentDTO);
+            });
         return "/order/orderPayment";
     }
     @PostMapping("/orderPayment")
@@ -44,12 +47,11 @@ public class OrderController {
     }
     @GetMapping("/orderList")
     public String orderList(Model model, HttpSession session) {
-        if (session.getAttribute("SPRING_SECURITY_CONTEXT")!=null){
-            SecurityContext context = (SecurityContext)session.getAttribute("SPRING_SECURITY_CONTEXT");
-            Optional<MemberVO> loginMember = memberService.findMember(context.getAuthentication().getName());
-            List<OrderVO> orderList = orderService.orderList(loginMember.get().getMemberId());
-            model.addAttribute("orderList", orderList);
-        }
+            Optional<MemberVO> loginMember = loginUtils.getLoginMember(session);
+            loginMember.ifPresent(member->{
+                List<OrderVO> orderList = orderService.orderList(member.getMemberId());
+                model.addAttribute("orderList", orderList);
+            });
         return "/order/orderList";
     }
     @GetMapping("/orderDetail/{orderId}")

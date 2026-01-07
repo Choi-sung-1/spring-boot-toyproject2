@@ -16,8 +16,6 @@ public interface ProductService {
     public ProductVO findProductByPk(Long productId);
 //    상품 전체 조회
     public List<ProductListDTO> findAllProducts(ProductListRequestDTO productListRequestDTO);
-//    상품 업데이트
-    public void updateProductStock(Long productId,Integer productStock);
 //    상품 조회수 업데이트
     public void updateReadCount(Long productId);
 //    상품 제거

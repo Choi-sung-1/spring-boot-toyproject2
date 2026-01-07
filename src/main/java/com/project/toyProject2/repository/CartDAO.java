@@ -19,9 +19,7 @@ public class CartDAO {
     public CartVO select (Long memberId,Long productId){
         return cartMapper.select(memberId,productId);
     }
-    public List<CartListDTO> selectAll(Long memberId) {
-        return cartMapper.selectAll(memberId);
-    }
+    public List<CartListDTO> selectCartList(Long memberId) {return cartMapper.selectCartList(memberId);}
     public void updateCartQuantity(Long cartId,Long cartQuantity){cartMapper.update(cartId,cartQuantity);}
     public void delete(Long cartId) {
         cartMapper.delete(cartId);

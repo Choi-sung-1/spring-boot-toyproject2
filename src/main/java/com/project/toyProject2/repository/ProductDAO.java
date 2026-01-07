@@ -26,8 +26,8 @@ public class ProductDAO {
     public List<ProductListDTO> selectAllProducts(ProductListRequestDTO productListRequestDTO) {
         return productMapper.selectAll(productListRequestDTO);
     }
-//    상품 업데이트
-    public void updateProduct(Long productId,Integer productStock) {
+//    상품 재고 감소 업데이트
+    public void decreaseStock(Long productId,Integer productStock) {
         productMapper.update(productId,productStock);
     }
 //    상품 조회수 업데이트

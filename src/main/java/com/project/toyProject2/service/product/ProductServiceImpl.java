@@ -106,11 +106,6 @@ public class ProductServiceImpl implements ProductService {
         productListRequestDTO.setStartRow((productListRequestDTO.getCurrentPage()-1)*PAGE_SIZE);
         return productDAO.selectAllProducts(productListRequestDTO);
     }
-//    상품 재고 업데이트
-    @Override
-    public void updateProductStock(Long productId,Integer productStock) {
-        productDAO.updateProduct(productId,productStock);
-    }
 
     @Override
     public void updateReadCount(Long productId) {

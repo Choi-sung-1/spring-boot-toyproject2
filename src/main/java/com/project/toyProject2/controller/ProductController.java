@@ -9,6 +9,7 @@ import com.project.toyProject2.service.image.ImageService;
 import com.project.toyProject2.service.member.MemberService;
 import com.project.toyProject2.service.product.ProductService;
 import com.project.toyProject2.service.wishLIst.WishListService;
+import com.project.toyProject2.util.LoginUtils;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,20 +32,15 @@ public class ProductController {
     private final ProductService productService;
     private final MemberService memberService;
     private final WishListService wishListService;
+    private final LoginUtils loginUtils;
 //    한 페이지당 제품 수
     public final static Integer PAGE_SIZE = 10;
 
-//  로그인여부 확인 메소드
-    public Optional<MemberVO> getLoginMember(HttpSession session) {
-        SecurityContext context = (SecurityContext) session.getAttribute("SPRING_SECURITY_CONTEXT");
-        if (context == null) return Optional.empty();
-        return memberService.findMember(context.getAuthentication().getName());
-    }
     @GetMapping("/list")
     public String list(Model model, HttpSession session,
                        ProductListRequestDTO productListRequestDTO) {
 
-        Optional<MemberVO> loginMember = getLoginMember(session);
+        Optional<MemberVO> loginMember = loginUtils.getLoginMember(session);
         loginMember.ifPresent(member->model.addAttribute("loginMember", member));
 
         List<ProductListDTO> productList = productService.findAllProducts(productListRequestDTO);
@@ -71,7 +67,7 @@ public class ProductController {
     }
     @GetMapping("/detail/{productId}")
     public String detail(@PathVariable("productId")Long productId, Model model,HttpSession session) {
-        Optional<MemberVO> loginMember = getLoginMember(session);
+        Optional<MemberVO> loginMember = loginUtils.getLoginMember(session);
         loginMember.ifPresent(member->model.addAttribute("loginMember", member));
 
             model.addAttribute("imagePaths", imageService.findImagePaths("PRODUCT",productId));

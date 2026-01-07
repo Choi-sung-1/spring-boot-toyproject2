@@ -6,6 +6,7 @@ import com.project.toyProject2.domain.vo.CartVO;
 import com.project.toyProject2.domain.vo.MemberVO;
 import com.project.toyProject2.service.cart.CartService;
 import com.project.toyProject2.service.member.MemberService;
+import com.project.toyProject2.util.LoginUtils;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,17 +25,16 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class CartController {
     private final CartService cartService;
-    private final MemberService memberService;
+    private final LoginUtils loginUtils;
 
 
     @GetMapping("/list")
     public String cart(Model model, HttpSession session) {
-        if (session.getAttribute("SPRING_SECURITY_CONTEXT") != null) {
-            SecurityContext context = (SecurityContext) session.getAttribute("SPRING_SECURITY_CONTEXT");
-            Optional<MemberVO> loginMember = memberService.findMember(context.getAuthentication().getName());
-            model.addAttribute("loginMember", loginMember);
-            model.addAttribute("cartList", cartService.findAllCartByMemberId(loginMember.get().getMemberId()));
-        }
+            Optional<MemberVO> loginMember = loginUtils.getLoginMember(session);
+            loginMember.ifPresent(member->{
+                model.addAttribute("loginMember", member);
+                model.addAttribute("cartList",cartService.findAllCartByMemberId(member.getMemberId()));
+            });
         return "/cart/cartList";
     }
 

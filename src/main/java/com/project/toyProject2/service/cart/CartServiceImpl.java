@@ -35,15 +35,7 @@ public class CartServiceImpl implements CartService {
 
     @Override
     public List<CartListDTO> findAllCartByMemberId(Long memberId) {
-        List<CartListDTO> findCartList = cartDAO.selectAll(memberId);
-        Map<Long, CartListDTO> map = new LinkedHashMap<>();
-
-        for (CartListDTO cartListDTO : findCartList) {
-            if (!map.containsKey(cartListDTO.getProductId())){
-                map.put(cartListDTO.getProductId(), cartListDTO);
-            }
-        }
-        return new ArrayList<>(map.values());
+        return cartDAO.selectCartList(memberId);
     }
 
     @Override

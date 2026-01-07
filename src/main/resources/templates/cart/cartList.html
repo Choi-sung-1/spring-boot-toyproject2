@@ -145,7 +145,7 @@
 <h1>🛒 장바구니</h1>
 <a href="/product/list" class="back-link">← 상품 목록으로</a>
 
-<p hidden="hidden" id="memberId" th:text="${loginMember.get().memberId}"></p>
+<p hidden="hidden" id="memberId" th:text="${loginMember.memberId}"></p>
 <hr>
 
 <div th:attr="hidden=${!cartList.isEmpty()}" id="emptyCartMessage" style="text-align:center;">
