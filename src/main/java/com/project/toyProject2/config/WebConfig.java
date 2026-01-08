@@ -52,6 +52,8 @@ public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
             .logout(logout -> logout
                     .logoutUrl("/member/logout")
                     .logoutSuccessUrl("/")
+                    .invalidateHttpSession(true)
+                    .deleteCookies("JSESSIONID")
             );
 
     return http.build();
