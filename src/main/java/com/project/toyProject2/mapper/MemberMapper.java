@@ -12,4 +12,6 @@ public interface MemberMapper {
 //    회원 조회
     public Optional<MemberVO> selectMemberById(String memberLoginId);
     public MemberVO selectMemberByPk(Long memberId);
+//    중복 체크
+    public Boolean existMemberByLoginId(String memberLoginId);
 }

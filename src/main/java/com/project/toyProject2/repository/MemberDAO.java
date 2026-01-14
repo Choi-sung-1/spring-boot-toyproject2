@@ -22,4 +22,9 @@ public class MemberDAO {
     public MemberVO selectMemberByPk(Long memberId){
         return memberMapper.selectMemberByPk(memberId);
     }
+//    아이디 중복검사
+    public Boolean existMemberByLoginId(String memberLoginId) {
+        return memberMapper.existMemberByLoginId(memberLoginId);
+    }
 }
+

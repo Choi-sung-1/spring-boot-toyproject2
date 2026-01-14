@@ -11,4 +11,6 @@ public interface MemberService {
     public Optional<MemberVO> findMember(String memberLoginId);
 //    회원 정보 조회 by pk
     public MemberVO findMemberByPk(Long memberId);
+//    아이디 중복 검사
+    public Boolean checkDuplicateMemberLoginId(String memberLoginId);
 }

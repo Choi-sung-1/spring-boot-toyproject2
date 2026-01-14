@@ -2,10 +2,14 @@ package com.project.toyProject2.controller;
 
 import com.project.toyProject2.service.member.MemberService;
 import com.project.toyProject2.domain.vo.MemberVO;
+import com.project.toyProject2.validation.member.MemberJoinValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
@@ -14,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @RequiredArgsConstructor
 public class MemberController {
     private final MemberService memberService;
+    private final MemberJoinValidator memberJoinValidator;
 
     @GetMapping("/join")
     public String join(Model model) {
@@ -21,7 +26,11 @@ public class MemberController {
         return "member/join";
     }
     @PostMapping("/join")
-    public String join(MemberVO memberVO) {
+    public String join(@Validated @ModelAttribute("memberVO") MemberVO memberVO, BindingResult bindingResult) {
+        memberJoinValidator.validate(memberVO, bindingResult);
+        if (bindingResult.hasErrors()) {
+            return "member/join";
+        }
         memberService.join(memberVO);
         return "redirect:/";
     }

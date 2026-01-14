@@ -36,4 +36,9 @@ public class MemberServiceImpl implements MemberService {
     public MemberVO findMemberByPk(Long memberId) {
         return memberDAO.selectMemberByPk(memberId);
     }
+
+    @Override
+    public Boolean checkDuplicateMemberLoginId(String memberLoginId) {
+        return memberDAO.existMemberByLoginId(memberLoginId);
+    }
 }

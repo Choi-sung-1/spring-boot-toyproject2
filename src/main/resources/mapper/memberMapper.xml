@@ -11,4 +11,7 @@
     <select id="selectMemberByPk">
         SELECT * FROM TBL_MEMBER WHERE MEMBER_ID=#{memberId}
     </select>
+    <select id="existMemberById">
+        SELECT COUNT(*)>0 FROM TBL_MEMBER WHERE MEMBER_LOGIN_ID=#{memberLoginId}
+    </select>
 </mapper>
