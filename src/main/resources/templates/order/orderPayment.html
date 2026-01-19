@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>결제하기</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: #f5f5f7;
+            color: #1d1d1f;
+        }
+
+        header {
+            padding: 24px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-weight: 700;
+            font-size: 28px;
+            margin-bottom: 16px;
+        }
+
+        a {
+            color: #06c;
+            text-decoration: none;
+            font-size: 15px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 20px auto 50px;
+            background: #fff;
+            padding: 32px;
+            border-radius: 18px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+        }
+
+        section {
+            margin-bottom: 50px;
+        }
+
+        h2 {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        /* 주문 상품 테이블 */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid #e5e5e7;
+            font-size: 15px;
+        }
+
+        th {
+            background: #fafafa;
+            font-weight: 600;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* 입력 폼 스타일 */
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #d2d2d7;
+            background: #f9f9fb;
+            font-size: 15px;
+        }
+
+        button {
+            background: #0071e3;
+            color: #fff;
+            padding: 14px 22px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #0077ed;
+        }
+
+        #searchAddressBtn {
+            background: #e5e5ea;
+            color: #1d1d1f;
+            padding: 8px 14px;
+            border-radius: 8px;
+            margin-left: 6px;
+        }
+
+        #searchAddressBtn:hover {
+            background: #d1d1d6;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field-error {
+            color: #e74a3b;
+            font-size: 0.85rem;
+        }
+
+        .field-error::before {
+            content: "⚠ ";
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>💳 결제 페이지</h1>
+    <a href="/cart/list">← 장바구니로 돌아가기</a>
+</header>
+
+<div class="container">
+
+    <!-- 로그인 회원 -->
+    <section>
+        <p>주문자: <strong th:text="${orderPaymentDTO.memberName}"></strong></p>
+        <p>ID: <strong th:text="${orderPaymentDTO.memberLoginId}"></strong></p>
+    </section>
+
+    <!-- 주문 상품 -->
+    <section>
+        <h2>🛍 주문 상품</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>상품명</th>
+                <th>수량</th>
+                <th>가격</th>
+                <th>합계</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="cart:${orderPaymentDTO.cartLists}">
+                <td th:text="${cart.productName}"></td>
+                <td th:text="|${cart.cartQuantity}개|"></td>
+                <td th:text="|${cart.formatProductPrice()}원|"></td>
+                <td th:text="|${cart.formatTotalPrice()}원|"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- 요약 -->
+    <section>
+        <h2>💵 결제 요약</h2>
+        <table>
+            <tr>
+                <th>상품 총액</th>
+                <td th:text="|${orderPaymentDTO.formatTotalProductPrice()}원|"></td>
+            </tr>
+            <tr>
+                <th>배송비</th>
+                <td th:text="|${orderPaymentDTO.formatDeliveryPrice()}원|"></td>
+            </tr>
+            <tr>
+                <th>총 결제 금액</th>
+                <td><strong th:text="|${orderPaymentDTO.formatTotalPayment()}원|"></strong></td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- 배송 정보 입력 -->
+    <section>
+        <h2>📦 배송 정보</h2>
+
+        <form method="post" th:action="@{/order/orderPayment}">
+            <input type="hidden" name="memberLoginId" th:value="${orderPaymentDTO.memberLoginId}">
+            <input type="hidden" name="totalProductPrice" th:value="${orderPaymentDTO.totalProductPrice}">
+            <input type="hidden" name="deliveryPrice" th:value="${orderPaymentDTO.deliveryPrice}">
+            <input type="hidden" name="totalPayment" th:value="${orderPaymentDTO.totalPayment}">
+
+            <table>
+                <tr>
+                    <th>받는 사람</th>
+                    <td>
+                        <div class="form-field">
+                            <input th:value="${orderPaymentDTO.memberName}" type="text" readonly required>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>연락처</th>
+                    <td>
+                        <div class="form-field">
+                            <input th:value="${orderPaymentDTO.memberPhone}" type="text" readonly required>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>주소</th>
+                    <td>
+                        <div class="form-field">
+                            <div style="display:flex; gap:8px;">
+                                <input name="postcode" id="postcode" type="text" placeholder="우편번호" readonly style="width:120px;">
+                                <button type="button" id="searchAddressBtn">주소 검색</button>
+                            </div>
+
+                            <input name="orderAddress" id="orderAddress" type="text" placeholder="기본 주소" readonly>
+                            <p class="field-error" th:errors="${orderRequestDTO.orderAddress}"></p>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>상세 주소</th>
+                    <td>
+                        <div class="form-field">
+                            <input name="orderDetailAddress" id="orderDetailAddress" type="text">
+                            <p class="field-error" th:errors="${orderRequestDTO.orderDetailAddress}"></p>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>요청사항</th>
+                    <td>
+                        <div class="form-field">
+                            <textarea name="orderMemo" id="orderMemo" rows="3"></textarea>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+
+            <br>
+            <button type="submit">결제하기</button>
+        </form>
+
+    </section>
+</div>
+
+<script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<script>
+    const postcodeInput = document.getElementById("postcode");
+    const addressInput = document.getElementById("orderAddress");
+
+    searchAddressBtn.addEventListener("click", () => {
+        new daum.Postcode({
+            oncomplete: function(data) {
+                postcodeInput.value = data.zonecode;
+                addressInput.value = data.address;
+            }
+        }).open();
+    });
+
+    document.querySelector("form").addEventListener("submit", (e) => {
+        if (!confirm("결제 하시겠습니까?")) e.preventDefault();
+    });
+</script>
+
+</body>
+</html>

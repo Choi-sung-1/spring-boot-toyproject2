@@ -15,6 +15,7 @@ public class OrderPaymentDTO {
     private String memberName;
     private String memberLoginId;
     private String memberPhone;
+
     private List<CartListDTO> cartLists;
     private Integer totalProductPrice=0;
     private Integer deliveryPrice = 3000;

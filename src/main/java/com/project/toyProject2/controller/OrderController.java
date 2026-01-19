@@ -9,11 +9,14 @@ import com.project.toyProject2.service.member.MemberServiceImpl;
 import com.project.toyProject2.service.orderItem.OrderItemServiceImpl;
 import com.project.toyProject2.service.order.OrderServiceImpl;
 import com.project.toyProject2.util.LoginUtils;
+import com.project.toyProject2.validation.order.OrderPaymentValidator;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,10 +27,12 @@ import java.util.Optional;
 @RequiredArgsConstructor
 @Slf4j
 public class OrderController {
+
     private final MemberServiceImpl memberService;
     private final OrderServiceImpl orderService;
     private final OrderItemServiceImpl orderItemService;
     private final LoginUtils loginUtils;
+    private final OrderPaymentValidator orderPaymentValidator;
 
     @GetMapping("/orderPayment")
     public String orderPayment(Model model, HttpSession session) {
@@ -35,11 +40,21 @@ public class OrderController {
             loginMember.ifPresent(member->{
                 OrderPaymentDTO orderPaymentDTO =orderService.orderPaymentPage(member);
                 model.addAttribute("orderPaymentDTO", orderPaymentDTO);
+                model.addAttribute("orderRequestDTO", new OrderRequestDTO());
             });
         return "/order/orderPayment";
     }
     @PostMapping("/orderPayment")
-    public String orderPayment(@ModelAttribute OrderRequestDTO orderRequestDTO){
+    public String orderPayment(@Validated @ModelAttribute OrderRequestDTO orderRequestDTO, BindingResult bindingResult,Model model, HttpSession session) {
+        orderPaymentValidator.validate(orderRequestDTO, bindingResult);
+        if (bindingResult.hasErrors()) {
+            Optional<MemberVO> loginMember = loginUtils.getLoginMember(session);
+            loginMember.ifPresent(member->{
+                OrderPaymentDTO orderPaymentDTO =orderService.orderPaymentPage(member);
+                model.addAttribute("orderPaymentDTO", orderPaymentDTO);
+            });
+            return "/order/orderPayment";
+        }
         orderService.saveOrder(orderRequestDTO);
         return "redirect:/order/orderList";
     }
