@@ -23,6 +23,20 @@ public class MemberJoinValidator implements Validator {
         } else if (!member.getMemberLoginId().matches("^[a-zA-Z0-9]+$")) {
             errors.rejectValue("memberLoginId", "memberVO.memberLoginId.pattern");
         }
+
+        //memberPassword: 길이 8~20자, 영문/숫자/특수문자 포함
+        if (member.getMemberPassword() == null || member.getMemberPassword().isBlank()) {
+            errors.rejectValue("memberPassword", "memberVO.memberPassword.notBlank");
+        }else if (!member.getMemberPassword().matches("^(?=.*[0-9])(?=.*[!@#$%^&*()\\-_=+{};:,<.>])(?=.*[A-Za-z])[A-Za-z0-9!@#$%^&*()\\-_=+{};:,<.>]{8,20}$")) {
+            errors.rejectValue("memberPassword", "memberVO.memberPassword.pattern");
+        }
+
+        //memberName: 길이 2~20자
+        if (member.getMemberName() == null || member.getMemberName().isBlank()) {
+            errors.rejectValue("memberName", "memberVO.memberName.notBlank");
+        }else if (member.getMemberName().length() < 2 || member.getMemberName().length() > 20) {
+            errors.rejectValue("memberName", "memberVO.memberName.size");
+        }
     }
 
     @Override

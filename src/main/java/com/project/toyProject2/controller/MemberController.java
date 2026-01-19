@@ -39,4 +39,5 @@ public class MemberController {
         model.addAttribute("memberVO", new MemberVO());
         return "member/login";
     }
+
 }

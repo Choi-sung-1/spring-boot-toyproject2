@@ -35,18 +35,20 @@ public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
                     .loginPage("/member/login")
                     .loginProcessingUrl("/member/login")
                     .usernameParameter("memberLoginId")
-                    .passwordParameter("memberPassword")
+                        .passwordParameter("memberPassword")
                     .successHandler((request, response, authentication) -> {
 
                         // 등록된 requestCache 사용
                         SavedRequest savedRequest = requestCache.getRequest(request, response);
-
                         if (savedRequest != null) {
                             String targetUrl = savedRequest.getRedirectUrl();
                             response.sendRedirect(targetUrl);
                         } else {
                             response.sendRedirect("/product/list");
                         }
+                    })
+                    .failureHandler((request, response, exception) -> {
+                        response.sendRedirect("/member/login?error=1");
                     })
             )
             .logout(logout -> logout

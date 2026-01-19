@@ -68,6 +68,16 @@
         a:hover {
             text-decoration: underline;
         }
+        .field-error {
+            color: #e74a3b;
+            font-size: 0.875rem;
+            margin-top: 4px;
+            text-align: left;
+        }
+
+        .field-error::before {
+            content: "⚠️ ";
+        }
     </style>
 </head>
 <body>
@@ -76,6 +86,9 @@
     <form method="post" action="/member/login" th:object="${memberVO}">
         <input type="text" name="memberLoginId" th:field="*{memberLoginId}" placeholder="LOGIN ID" required>
         <input type="password" name="memberPassword" th:field="*{memberPassword}" placeholder="비밀번호" required>
+        <p th:if="${param.error}" style="color:red;">
+            아이디 또는 비밀번호가 일치하지 않습니다.
+        </p>
         <button type="submit">로그인</button>
     </form>
     <a th:href="@{/member/join}">ID가 없으신가요?</a>
