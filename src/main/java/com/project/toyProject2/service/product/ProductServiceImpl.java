@@ -96,6 +96,7 @@ public class ProductServiceImpl implements ProductService {
         if (productListRequestDTO.getCurrentPage()==null){
             productListRequestDTO.setCurrentPage(1);
         }
+        log.info(productListRequestDTO.getCurrentPage().toString());
         int totalProduct = productDAO.selectProductCount(productListRequestDTO.getKeyword());
         productListRequestDTO.setTotalPage((totalProduct==0)?1:(int)Math.ceil((double)totalProduct/PAGE_SIZE));
         int pageBlockSize = 5; //한번에 보여줄 페이지 블록 수 ex)1,2,3,4,5 혹은 6,7,8,9,10
