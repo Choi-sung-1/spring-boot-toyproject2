@@ -71,9 +71,10 @@ Spring Boot 기반으로 개발한 쇼핑몰 웹 CRUD 구현 프로젝트 입니
 ## ⚙️ 실행 방법
 1. DB 설정: application.properties에서 H2 DB 설정 변경
 2. config/WebConfig 클래스 설정: 이미지 저장 경로 변경
-3. MySQL 생성  
-4. `mvn spring-boot:run`  
-5. 서버 실행 후 접속: http://localhost:8080
+3. memberService join 권한 부여 수정 후 회원가입해야 상품 등록 가능
+4. MySQL 생성  
+5. `mvn spring-boot:run`  
+6. 서버 실행 후 접속: http://localhost:8080
 
 
 
