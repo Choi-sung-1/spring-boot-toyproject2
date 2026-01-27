@@ -80,6 +80,7 @@ Spring Boot 기반으로 개발한 쇼핑몰 웹 CRUD 구현 프로젝트 입니
 - 전역 예외 처리 (@ControllerAdvice)
 - 로그인 인증 개선(JWT 또는 Spring Security)
 - API 문서화(Swagger)
+- AI 기능을 접목한 챗봇
 - review 삭제
 
 
